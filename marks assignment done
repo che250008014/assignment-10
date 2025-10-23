@@ -1,0 +1,88 @@
+#include <iostream>
+#include <string>
+#include <limits> 
+
+using namespace std;
+
+
+struct Marks {
+    float math;
+    float science;
+    float english;
+};
+
+
+struct Student {
+    int rollNo;
+    string name;
+    Marks marks;
+    float average;
+};
+
+int main() {
+    const int NUM_STUDENTS = 5;
+    Student students[NUM_STUDENTS];
+
+
+    for (int i = 0; i < NUM_STUDENTS; ++i) {
+        cout << "\nEnter details for student " << i + 1 << ":\n";
+
+        cout << "Enter roll number: ";
+        cin >> students[i].rollNo;
+
+       
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter name: ";
+        getline(cin, students[i].name);
+
+        cout << "Enter marks for Math: ";
+        cin >> students[i].marks.math;
+
+        cout << "Enter marks for Science: ";
+        cin >> students[i].marks.science;
+
+        cout << "Enter marks for English: ";
+        cin >> students[i].marks.english;
+    }
+
+
+    float highest_average = -1.0;
+    float lowest_average = numeric_limits<float>::max();
+    int highest_avg_index = -1;
+    int lowest_avg_index = -1;
+
+    for (int i = 0; i < NUM_STUDENTS; ++i) {
+
+        students[i].average = (students[i].marks.math + students[i].marks.science + students[i].marks.english) / 3.0;
+
+      
+        if (students[i].average > highest_average) {
+            highest_average = students[i].average;
+            highest_avg_index = i;
+        }
+
+ 
+        if (students[i].average < lowest_average) {
+            lowest_average = students[i].average;
+            lowest_avg_index = i;
+        }
+    }
+
+
+    cout << "\n--- Results ---\n";
+    if (highest_avg_index != -1) {
+        cout << "\nStudent with the highest average marks:\n";
+        cout << "Name: " << students[highest_avg_index].name << endl;
+        cout << "Roll No: " << students[highest_avg_index].rollNo << endl;
+        cout << "Average Marks: " << students[highest_avg_index].average << endl;
+    }
+
+    if (lowest_avg_index != -1) {
+        cout << "\nStudent with the lowest average marks:\n";
+        cout << "Name: " << students[lowest_avg_index].name << endl;
+        cout << "Roll No: " << students[lowest_avg_index].rollNo << endl;
+        cout << "Average Marks: " << students[lowest_avg_index].average << endl;
+    }
+
+    return 0;
+}
