@@ -1,0 +1,100 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+#include <numeric>
+
+using namespace std;
+
+struct SalesRecord {
+    string month;
+    float amount;
+};
+
+void getSalesData(vector<SalesRecord>& sales) {
+    string months[] = {"January", "February", "March", "April", "May", "June", 
+                       "July", "August", "September", "October", "November", "December"};
+    for (int i = 0; i < 12; ++i) {
+        SalesRecord record;
+        record.month = months[i];
+        cout << "Enter sales for " << record.month << ": ";
+        cin >> record.amount;
+        sales.push_back(record);
+    }
+}
+
+void writeToFile(const string& filename, const vector<SalesRecord>& sales) {
+    ofstream outFile(filename);
+    if (outFile.is_open()) {
+        for (const auto& record : sales) {
+            outFile << record.month << " " << record.amount << endl;
+        }
+        outFile.close();
+        cout << "Sales data successfully written to " << filename << endl;
+    } else {
+        cerr << "Error: Could not open file for writing." << endl;
+    }
+}
+
+
+vector<SalesRecord> readFromFile(const string& filename) {
+    vector<SalesRecord> sales;
+    ifstream inFile(filename);
+    if (inFile.is_open()) {
+        string month;
+        float amount;
+        while (inFile >> month >> amount) {
+            sales.push_back({month, amount});
+        }
+        inFile.close();
+        cout << "Sales data successfully read from " << filename << endl;
+    } else {
+        cerr << "Error: Could not open file for reading." << endl;
+    }
+    return sales;
+}
+
+
+float calculateAverage(const vector<SalesRecord>& sales) {
+    if (sales.empty()) {
+        return 0.0f;
+    }
+    float totalSales = 0.0f;
+    for (const auto& record : sales) {
+        totalSales += record.amount;
+    }
+    return totalSales / sales.size();
+}
+
+
+void displayAboveAverageSales(const vector<SalesRecord>& sales, float average) {
+    cout << "\nMonths with sales above the yearly average (" << average << "):" << endl;
+    bool found = false;
+    for (const auto& record : sales) {
+        if (record.amount > average) {
+            cout << "- " << record.month << ": " << record.amount << endl;
+            found = true;
+        }
+    }
+    if (!found) {
+        cout << "No months had sales above the yearly average." << endl;
+    }
+}
+
+int main() {
+    string filename = "sales_data.txt";
+    vector<SalesRecord> monthlySales;
+
+    getSalesData(monthlySales);
+    writeToFile(filename, monthlySales);
+
+    vector<SalesRecord> salesFromFile = readFromFile(filename);
+
+
+    if (!salesFromFile.empty()) {
+        float yearlyAverage = calculateAverage(salesFromFile);
+        displayAboveAverageSales(salesFromFile, yearlyAverage);
+    }
+
+    return 0;
+}
